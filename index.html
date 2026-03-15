@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#1a2744"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CCB Escalas"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<title>CCB Escalas</title>
+
+<!-- PWA Manifest inline via JS -->
+<script>
+const manifestData = {
+  name:"CCB Escalas – Congregação Cristã",
+  short_name:"CCB Escalas",
+  description:"Gerenciamento de escalas de eventos da CCB",
+  start_url:"./",
+  display:"standalone",
+  background_color:"#fdf8f0",
+  theme_color:"#1a2744",
+  orientation:"portrait",
+  icons:[
+    {src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%231a2744'/><text x='50%25' y='55%25' font-size='110' text-anchor='middle' dominant-baseline='middle' fill='%23e8c46a'>✞</text></svg>",sizes:"192x192",type:"image/svg+xml"},
+    {src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%231a2744'/><text x='50%25' y='55%25' font-size='300' text-anchor='middle' dominant-baseline='middle' fill='%23e8c46a'>✞</text></svg>",sizes:"512x512",type:"image/svg+xml"}
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)],{type:"application/json"});
+const link = document.createElement("link");
+link.rel = "manifest"; link.href = URL.createObjectURL(blob);
+document.head.appendChild(link);
+</script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+:root{
+  --navy:#1a2744;--navy2:#2c3e6b;--navy3:#3d5494;
+  --gold:#c9973a;--goldL:#e8c46a;--goldD:#a07020;
+  --cream:#fdf8f0;--warm:#fffdf7;--brown:#7a5c2e;--lbrown:#f5ead7;
+  --red:#b03030;--redL:#fff0f0;--green:#2a6f4a;--greenL:#eaf6f0;
+  --gray:#888;--grayL:#f0ece4;--border:#d4c4a0;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;overflow:hidden;background:var(--cream);font-family:'Georgia','Times New Roman',serif;color:var(--navy)}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh}
+/* HEADER */
+.hdr{background:linear-gradient(to right,var(--navy),var(--navy2));color:white;padding:calc(var(--safe-top) + 10px) 16px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;min-height:54px}
+.hdr-title{font-size:18px;color:var(--goldL);font-weight:bold;letter-spacing:.5px}
+.hdr-cross{font-size:22px;color:var(--goldL)}
+.hdr-admin{padding:5px 10px;border-radius:7px;border:1px solid var(--goldL);background:transparent;color:var(--goldL);font-size:12px;cursor:pointer}
+.hdr-admin.on{background:var(--gold);color:var(--navy);font-weight:bold;border-color:var(--gold)}
+.saving{font-size:11px;color:var(--goldL);font-style:italic}
+.saved{font-size:11px;color:#5d9;font-weight:bold}
+/* CONTENT */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* BOTTOM NAV */
+.botnav{background:var(--navy);display:flex;border-top:1px solid var(--navy3);flex-shrink:0;padding-bottom:var(--safe-bot)}
+.botnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 6px;border:none;background:transparent;color:#9ab;cursor:pointer;font-size:10px;font-family:inherit;gap:3px;position:relative;transition:color .15s}
+.botnav-btn.active{color:var(--goldL)}
+.botnav-btn .nav-ico{font-size:20px}
+.nav-badge{position:absolute;top:4px;right:calc(50% - 16px);background:var(--red);color:white;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+/* VIEWS */
+.view{padding:16px;max-width:600px;margin:0 auto;padding-bottom:24px}
+/* PAGE HEADER */
+.pg-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.pg-title{font-size:18px;color:var(--navy);margin-bottom:2px}
+.pg-sub{font-size:12px;color:var(--gray);font-family:Arial,sans-serif}
+/* BUTTONS */
+.btn{padding:9px 16px;border-radius:8px;border:none;background:var(--navy);color:var(--goldL);cursor:pointer;font-size:14px;font-family:inherit;font-weight:bold;display:inline-flex;align-items:center;gap:5px}
+.btn-ghost{padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--brown);cursor:pointer;font-size:13px;font-family:inherit}
+.btn-danger{padding:8px 12px;border-radius:8px;border:1px solid var(--red);background:var(--redL);color:var(--red);cursor:pointer;font-size:13px;font-family:inherit}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{padding:7px;border-radius:7px;border:none;background:transparent;cursor:pointer;font-size:18px}
+/* CARDS */
+.card{background:var(--warm);border-radius:14px;border:1px solid var(--border);padding:14px;margin-bottom:12px;box-shadow:0 1px 6px rgba(26,39,68,.06)}
+.card-head{display:flex;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(201,151,58,.3);margin-bottom:10px}
+/* COLAB CARD */
+.colab-card{background:var(--warm);border-radius:12px;border:1px solid var(--border);padding:14px;margin-bottom:10px}
+.colab-row{display:flex;gap:10px;align-items:flex-start}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy2));color:var(--goldL);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;flex-shrink:0}
+.avatar-sm{width:28px;height:28px;font-size:12px}
+.colab-name{font-weight:bold;font-size:15px;color:var(--navy)}
+.colab-full{font-size:12px;color:var(--brown);margin:2px 0 4px}
+.colab-info{font-size:12px;color:var(--gray)}
+/* MEMBER ROW */
+.mem-row{display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:8px;background:rgba(26,39,68,.04);border:1px solid rgba(26,39,68,.07);margin-bottom:5px}
+.mem-name{font-size:13px;flex:1}
+.wa-link{font-size:17px;text-decoration:none;opacity:.85}
+.rm-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:13px;padding:2px 5px}
+/* FORM */
+.field{margin-bottom:14px}
+.lbl{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gray);font-family:Arial,sans-serif;margin-bottom:5px}
+.inp{width:100%;padding:11px 13px;border-radius:9px;border:1px solid var(--border);font-family:inherit;font-size:15px;background:var(--cream);color:var(--navy);-webkit-appearance:none}
+.inp:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+textarea.inp{resize:vertical;min-height:80px}
+select.inp{-webkit-appearance:auto;appearance:auto}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* MODAL (bottom sheet on mobile) */
+.overlay{position:fixed;inset:0;background:rgba(10,16,40,.5);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--warm);border-radius:20px 20px 0 0;width:100%;max-height:92dvh;overflow-y:auto;padding-bottom:calc(var(--safe-bot) + 20px)}
+.sheet-handle{width:40px;height:4px;border-radius:2px;background:var(--border);margin:12px auto 4px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 16px}
+.sheet-title{font-size:17px;font-weight:bold;color:var(--navy)}
+.sheet-x{background:none;border:none;font-size:20px;color:var(--gray);cursor:pointer;padding:4px 8px}
+.sheet-body{padding:0 18px}
+.sheet-foot{display:flex;justify-content:flex-end;gap:10px;padding:16px 18px 4px}
+/* SIDEBAR MODAL for escalas */
+.tree-item{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.tree-item.active{background:rgba(201,151,58,.12);border-color:rgba(201,151,58,.3)}
+.tree-ico{font-size:16px;flex-shrink:0}
+.tree-lbl{flex:1;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-lbl-sm{font-size:13px;color:var(--brown)}
+.tree-acts{display:flex;gap:0}
+.tree-act{background:none;border:none;cursor:pointer;padding:4px 5px;font-size:14px;opacity:.7}
+.sub-items{padding-left:16px}
+.add-trig{width:100%;padding:9px;border-radius:9px;border:1px dashed rgba(201,151,58,.6);background:transparent;color:var(--gold);cursor:pointer;font-size:13px;font-family:inherit;margin-top:4px}
+/* TURNO SELECTOR (horizontal scroll) */
+.turnos-scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.turnos-scroll::-webkit-scrollbar{display:none}
+.turno-pill{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--warm);cursor:pointer;font-size:13px;font-family:inherit;color:var(--navy);white-space:nowrap}
+.turno-pill.active{background:var(--navy);color:var(--goldL);border-color:var(--navy)}
+/* BADGES */
+.badge{padding:2px 8px;border-radius:20px;font-size:11px;font-family:Arial,sans-serif;font-weight:bold}
+.badge-pend{background:#fff8e1;color:var(--goldD)}
+.badge-ok{background:var(--greenL);color:var(--green)}
+.badge-no{background:var(--redL);color:var(--red)}
+.badge-date{background:var(--lbrown);color:var(--brown);padding:3px 9px;border-radius:20px;font-size:12px}
+/* SOL CARD */
+.sol-card{background:var(--warm);border-radius:10px;border:1px solid var(--border);border-left:4px solid var(--gold);padding:12px 14px;margin-bottom:10px}
+/* KPI */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.kpi{border-radius:12px;padding:12px 14px}
+.kpi-val{font-size:24px;font-weight:bold}
+.kpi-lbl{font-size:11px;font-family:Arial,sans-serif;opacity:.8}
+/* TABLE (report) */
+.report-row{background:var(--warm);border-radius:10px;border:1px solid var(--border);padding:11px 13px;margin-bottom:8px}
+.report-row-hdr{font-weight:bold;font-size:14px;color:var(--navy)}
+.report-row-sub{font-size:12px;color:var(--gray);margin-top:2px}
+/* DROPDOWN SEARCH */
+.colab-drop{border:1px solid var(--border);border-radius:9px;overflow:hidden;max-height:200px;overflow-y:auto;margin-top:6px;background:var(--warm)}
+.drop-item{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--grayL)}
+.drop-item:active{background:var(--lbrown)}
+.drop-item:last-child{border-bottom:none}
+/* BREADCRUMB */
+.bread{display:flex;align-items:center;gap:5px;padding:8px 0;flex-wrap:wrap;margin-bottom:8px}
+.bread-item{font-size:13px;color:var(--brown);cursor:pointer}
+.bread-sep{color:var(--goldD);font-size:13px}
+.bread-cur{font-size:13px;font-weight:bold;color:var(--navy)}
+/* INFO BOX */
+.info-box{background:var(--lbrown);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--brown)}
+/* CHIP */
+.chip{padding:2px 8px;border-radius:20px;font-size:10px;background:var(--lbrown);color:var(--brown);font-family:Arial,sans-serif;flex-shrink:0}
+/* EMPTY STATE */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;gap:12px;text-align:center}
+.empty-ico{font-size:52px}
+.empty-title{font-size:18px;font-weight:bold;color:var(--navy)}
+.empty-sub{font-size:14px;color:var(--brown)}
+/* WA BROADCAST */
+.wa-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wa-tag{font-size:12px;padding:4px 10px;border-radius:20px;background:var(--greenL);color:var(--green);text-decoration:none;border:1px solid rgba(42,111,74,.3)}
+/* SEARCH INPUT */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{padding-left:36px}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none}
+/* ANIMATIONS */
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet{animation:slideUp .22s ease}
+/* INSTALL BANNER */
+#install-banner{background:linear-gradient(135deg,var(--navy),var(--navy2));color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+#install-banner p{font-size:13px;color:var(--goldL)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <span class="hdr-cross">✞</span>
+    <span class="hdr-title" id="hdr-title">CCB Escalas</span>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="saving" id="saving-msg" style="display:none">Salvando…</span>
+      <span class="saved" id="saved-msg" style="display:none">✓ Salvo</span>
+      <button class="hdr-admin" id="admin-btn" onclick="toggleAdmin()">🔒 Admin</button>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+  <nav class="botnav">
+    <button class="botnav-btn active" id="nav-escalas" onclick="switchView('escalas')">
+      <span class="nav-ico">📋</span><span>Escalas</span>
+    </button>
+    <button class="botnav-btn" id="nav-colaboradores" onclick="switchView('colaboradores')">
+      <span class="nav-ico">👥</span><span>Colaboradores</span>
+    </button>
+    <button class="botnav-btn" id="nav-relatorio" onclick="switchView('relatorio')">
+      <span class="nav-ico">📊</span><span>Relatório</span>
+    </button>
+    <button class="botnav-btn" id="nav-solicitacoes" onclick="switchView('solicitacoes')">
+      <span class="nav-ico">🔄</span><span>Alterações</span>
+      <span class="nav-badge" id="pend-badge" style="display:none">0</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// ── STATE ─────────────────────────────────────────────────────────────────────
+const SK = "ccb-escalas-pwa-v1";
+let DB = null;
+let currentView = "escalas";
+let isAdmin = false;
+// Escalas state
+let selIg = null, selEv = null, selLoc = null;
+let activeTurno = "sabadoManha";
+// Modal queue
+let currentModal = null;
+
+const TURNOS = [
+  {key:"sabadoManha",  label:"Sábado",  sub:"Manhã", icon:"🌅", hora:"07:00–10:00", dia:"sab"},
+  {key:"sabadoNoite",  label:"Sábado",  sub:"Noite", icon:"🌙", hora:"18:00–22:00", dia:"sab"},
+  {key:"domingoManha", label:"Domingo", sub:"Manhã", icon:"☀️", hora:"07:00–10:00", dia:"dom"},
+  {key:"domingoNoite", label:"Domingo", sub:"Noite", icon:"✨", hora:"18:00–22:00", dia:"dom"},
+];
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const uid = () => Math.random().toString(36).slice(2,9);
+const fmtDate = d => { if(!d) return "—"; const [y,m,dia]=d.split("-"); return `${dia}/${m}/${y}`; };
+const fmtPhone = p => (p||"").replace(/\D/g,"");
+const waLink = (phone, msg) => { let n=fmtPhone(phone); if(!n) return null; if(!n.startsWith("55")) n="55"+n; return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`; };
+const buildWaMsg = (co, evNome, locNome, diacono, turno, data) =>
+  `Olá ${co.nomeGuerra}! 🙏\n\nVocê está escalado(a) para:\n\n✞ *${evNome}*\n📍 ${locNome}\n📅 ${fmtDate(data)}\n⏰ ${turno.label} ${turno.sub} (${turno.hora})${diacono?"\n👤 Diácono: "+diacono:""}\n\nContamos com sua presença!`;
+const getC = id => DB.colaboradores.find(c=>c.id===id);
+const getIg = id => DB.igrejas.find(i=>i.id===id);
+const getEv = (ig,ev) => getIg(ig)?.eventos.find(e=>e.id===ev);
+const getLoc = (ig,ev,l) => getEv(ig,ev)?.localidades.find(x=>x.id===l);
+const getDate = (ev,t) => t.dia==="sab"?ev?.dataSabado:ev?.dataDomingo;
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+function saveDB(){
+  let el=document.getElementById("saving-msg"); if(el) el.style.display="inline";
+  try{ localStorage.setItem(SK, JSON.stringify(DB)); }catch(e){console.error(e);}
+  if(el) el.style.display="none";
+  let el2=document.getElementById("saved-msg"); if(el2){el2.style.display="inline";setTimeout(()=>el2.style.display="none",2000);}
+  updatePendBadge();
+}
+function loadDB(){
+  try{ const s=localStorage.getItem(SK); if(s) return JSON.parse(s); }catch(e){}
+  return null;
+}
+
+// ── SEED ──────────────────────────────────────────────────────────────────────
+function buildSeed(){
+  const names=["Ir. Ricardo","Ir. Raphael","Ir. Flávio","Ir. André","Ir. França","Ir. Cristiane","Ir. Silmara","Ir. Sérgio","Ir. Hélio","Ir. Valcir","Ir. Fábio","Ir. Ângelo","Ir. Odirley","Ir. Eduardo","Ir. Amista","Ir. Roberto","Ir. Lima","Ir. Mauricio","Ir. Ladeira","Ir. Robson","Ir. Rubens","Ir. Couto","Ir. Cynthia","Ir. Levi","Ir. Neto","Ir. Robson S.","Ir. Heitor","Ir. Regina","Ir. Ailton","Ir. Regiane","Ir. Davi","Ir. Vitor","Ir. Antônio","Ir. Caldeira","Ir. Cyntia","Ir. Siqueira"];
+  const colabs = names.map(n=>({id:uid(),nomeCompleto:n,nomeGuerra:n,endereco:"",telefone:"",email:""}));
+  const cId = g => colabs.find(c=>c.nomeGuerra===g)?.id||"";
+  return {
+    colaboradores: colabs,
+    solicitacoes: [],
+    igrejas:[{
+      id:uid(),nome:"Congregação Cristã no Brasil",setor:"Setor Jaçanã",cidade:"São Paulo – SP",
+      eventos:[{
+        id:uid(),nome:"Amor Fraternal 2026",dataSabado:"2026-05-02",dataDomingo:"2026-05-03",
+        trajes:{manha:"Sport Fino",noite:"Terno e Gravata"},
+        localidades:[
+          {id:uid(),nome:"Vila Albertina",diacono:"Ir. Odirley",escalas:{sabadoManha:[cId("Ir. Ricardo"),cId("Ir. Raphael"),cId("Ir. Flávio"),cId("Ir. André")],sabadoNoite:[cId("Ir. Ricardo"),cId("Ir. Flávio"),cId("Ir. França"),cId("Ir. Cristiane"),cId("Ir. Silmara")],domingoManha:[cId("Ir. Ricardo"),cId("Ir. Flávio")],domingoNoite:[]}},
+          {id:uid(),nome:"Vila Cachoeira",diacono:"Ir. Ângelo",escalas:{sabadoManha:[cId("Ir. Sérgio")],sabadoNoite:[cId("Ir. Hélio"),cId("Ir. Sérgio"),cId("Ir. Valcir"),cId("Ir. Fábio")],domingoManha:[cId("Ir. Sérgio"),cId("Ir. Valcir"),cId("Ir. Fábio")],domingoNoite:[]}},
+          {id:uid(),nome:"Vila Medeiros",diacono:"Ir. Neto",escalas:{sabadoManha:[cId("Ir. Eduardo"),cId("Ir. Amista"),cId("Ir. Roberto"),cId("Ir. Lima"),cId("Ir. Mauricio"),cId("Ir. Ladeira")],sabadoNoite:[cId("Ir. Robson"),cId("Ir. Rubens"),cId("Ir. Couto"),cId("Ir. Cynthia"),cId("Ir. Levi")],domingoManha:[cId("Ir. Roberto"),cId("Ir. Siqueira"),cId("Ir. Mauricio"),cId("Ir. Ladeira")],domingoNoite:[]}},
+          {id:uid(),nome:"Jaçanã",diacono:"Ir. Davi",escalas:{sabadoManha:[cId("Ir. Robson S."),cId("Ir. Heitor")],sabadoNoite:[cId("Ir. Regina"),cId("Ir. Ailton"),cId("Ir. Raphael"),cId("Ir. Regiane")],domingoManha:[cId("Ir. Vitor"),cId("Ir. Regina"),cId("Ir. Antônio"),cId("Ir. Caldeira")],domingoNoite:[cId("Ir. Regiane"),cId("Ir. Couto"),cId("Ir. Cyntia"),cId("Ir. Cristiane"),cId("Ir. França"),cId("Ir. Robson"),cId("Ir. Rubens"),cId("Ir. André"),cId("Ir. Ailton")]}},
+        ]
+      }]
+    }]
+  };
+}
+
+// ── RENDER ENGINE ─────────────────────────────────────────────────────────────
+function render(){
+  const c = document.getElementById("content");
+  document.querySelectorAll(".botnav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("nav-"+currentView)?.classList.add("active");
+  if(currentView==="escalas") c.innerHTML = renderEscalas();
+  else if(currentView==="colaboradores") c.innerHTML = renderColaboradores();
+  else if(currentView==="relatorio") c.innerHTML = renderRelatorio();
+  else if(currentView==="solicitacoes") c.innerHTML = renderSolicitacoes();
+  updatePendBadge();
+}
+function switchView(v){ currentView=v; render(); window.scrollTo(0,0); document.getElementById("content").scrollTop=0; }
+
+// ── ADMIN ─────────────────────────────────────────────────────────────────────
+function toggleAdmin(){
+  isAdmin=!isAdmin;
+  const btn=document.getElementById("admin-btn");
+  btn.textContent=isAdmin?"🔓 Admin ON":"🔒 Admin";
+  btn.className="hdr-admin"+(isAdmin?" on":"");
+  render();
+}
+
+function updatePendBadge(){
+  const cnt=(DB?.solicitacoes||[]).filter(s=>s.status==="pendente").length;
+  const b=document.getElementById("pend-badge");
+  if(b){b.textContent=cnt;b.style.display=cnt>0?"flex":"none";}
+}
+
+// ── MODAL SYSTEM ──────────────────────────────────────────────────────────────
+function openModal(html){ closeModal(); const div=document.createElement("div"); div.id="modal-wrap"; div.className="overlay"; div.innerHTML=html; div.addEventListener("click",e=>{if(e.target===div)closeModal();}); document.body.appendChild(div); }
+function closeModal(){ const m=document.getElementById("modal-wrap"); if(m) m.remove(); }
+
+// ── VIEW: COLABORADORES ───────────────────────────────────────────────────────
+function renderColaboradores(search=""){
+  const colabs = DB.colaboradores.filter(c=>
+    !search||c.nomeCompleto.toLowerCase().includes(search.toLowerCase())||
+    c.nomeGuerra.toLowerCase().includes(search.toLowerCase()));
+  return `<div class="view">
+    <div class="pg-hdr">
+      <div><div class="pg-title">👥 Colaboradores</div><div class="pg-sub">${DB.colaboradores.length} cadastrado(s)</div></div>
+      <button class="btn btn-sm" onclick="openColabForm()">+ Novo</button>
+    </div>
+    <div class="search-wrap"><span class="search-ico">🔍</span><input class="inp" style="padding-left:36px" placeholder="Buscar…" value="${esc(search)}" oninput="renderColabSearch(this.value)"/></div>
+    ${colabs.length===0?'<p style="color:var(--gray);font-style:italic">Nenhum encontrado.</p>':''}
+    ${colabs.map(c=>`
+      <div class="colab-card">
+        <div class="colab-row">
+          <div class="avatar">${(c.nomeGuerra.replace(/Ir\.\s*/,"")||"?").charAt(0).toUpperCase()}</div>
+          <div style="flex:1;min-width:0">
+            <div class="colab-name">${esc(c.nomeGuerra)}</div>
+            <div class="colab-full">${esc(c.nomeCompleto)}</div>
+            ${c.telefone?`<div class="colab-info">📱 ${esc(c.telefone)}</div>`:""}
+            ${c.email?`<div class="colab-info" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">✉️ ${esc(c.email)}</div>`:""}
+            ${c.endereco?`<div class="colab-info">📍 ${esc(c.endereco)}</div>`:""}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:11px;border-top:1px solid var(--border);padding-top:10px">
+          <button class="btn-ghost btn-sm" style="flex:1" onclick='openColabForm(${JSON.stringify(c)})'>✎ Editar</button>
+          ${c.telefone?`<a href="${waLink(c.telefone,"Olá "+c.nomeGuerra+"! 👋")}" target="_blank" style="flex:1;font-size:12px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--green);padding:8px 10px;border-radius:8px;background:var(--greenL);border:1px solid rgba(42,111,74,.3)">💬 WhatsApp</a>`:""}
+          <button class="btn-danger btn-sm" onclick="delColab('${c.id}')">🗑</button>
+        </div>
+      </div>`).join("")}
+  </div>`;
+}
+function renderColabSearch(v){ document.getElementById("content").innerHTML=renderColaboradores(v); }
+function delColab(id){ if(!confirm("Excluir colaborador?")) return; DB.colaboradores=DB.colaboradores.filter(c=>c.id!==id); saveDB(); render(); }
+
+function openColabForm(c=null){
+  openModal(`<div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><span class="sheet-title">${c?"Editar":"Novo"} Colaborador</span><button class="sheet-x" onclick="closeModal()">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label class="lbl">Nome de Guerra *</label><input class="inp" id="f-ng" value="${c?esc(c.nomeGuerra):""}" placeholder="Ir. João"/></div>
+      <div class="field"><label class="lbl">Nome Completo *</label><input class="inp" id="f-nc" value="${c?esc(c.nomeCompleto):""}" placeholder="João da Silva Santos"/></div>
+      <div class="row2">
+        <div class="field"><label class="lbl">Telefone / WhatsApp</label><input class="inp" id="f-tel" type="tel" value="${c?esc(c.telefone):""}" placeholder="(11) 99999-9999"/></div>
+        <div class="field"><label class="lbl">E-mail</label><input class="inp" id="f-email" type="email" value="${c?esc(c.email):""}" placeholder="email@ex.com"/></div>
+      </div>
+      <div class="field"><label class="lbl">Endereço</label><input class="inp" id="f-end" value="${c?esc(c.endereco):""}" placeholder="Rua, número, bairro…"/></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn" onclick="saveColab('${c?c.id:""}')">Salvar</button>
+    </div>
+  </div>`);
+}
+function saveColab(id){
+  const ng=document.getElementById("f-ng").value.trim();
+  const nc=document.getElementById("f-nc").value.trim();
+  if(!ng||!nc){alert("Preencha Nome de Guerra e Nome Completo.");return;}
+  const obj={id:id||uid(),nomeGuerra:ng,nomeCompleto:nc,telefone:document.getElementById("f-tel").value.trim(),email:document.getElementById("f-email").value.trim(),endereco:document.getElementById("f-end").value.trim()};
+  if(id) DB.colaboradores=DB.colaboradores.map(c=>c.id===id?obj:c);
+  else DB.colaboradores.push(obj);
+  saveDB(); closeModal(); render();
+}
+
+// ── VIEW: ESCALAS ─────────────────────────────────────────────────────────────
+function renderEscalas(){
+  const ig=selIg?getIg(selIg):null;
+  const ev=selEv?getEv(selIg,selEv):null;
+  const loc=selLoc?getLoc(selIg,selEv,selLoc):null;
+  let html='<div class="view">';
+
+  // Breadcrumb
+  html+=`<div class="bread">`;
+  if(ig){
+    html+=`<span class="bread-item" onclick="selIg=selIg;selEv=null;selLoc=null;render()">⛪ ${esc(ig.nome)}</span>`;
+    if(ev){
+      html+=`<span class="bread-sep">›</span><span class="bread-item" onclick="selLoc=null;render()">📋 ${esc(ev.nome)}</span>`;
+      if(loc){
+        html+=`<span class="bread-sep">›</span><span class="bread-cur">📍 ${esc(loc.nome)}</span>`;
+      }
+    }
+  }
+  html+="</div>";
+
+  // Level: no church
+  if(!ig){
+    html+=`<div class="pg-hdr"><div><div class="pg-title">📋 Escalas</div><div class="pg-sub">Selecione uma Igreja</div></div><button class="btn btn-sm" onclick="openIgForm()">+ Nova Igreja</button></div>`;
+    html+=DB.igrejas.map(i=>`
+      <div class="tree-item ${selIg===i.id?'active':''}" onclick="selIg='${i.id}';selEv=null;selLoc=null;render()">
+        <span class="tree-ico">⛪</span>
+        <div style="flex:1;min-width:0"><div class="tree-lbl">${esc(i.nome)}</div><div class="tree-lbl-sm">${esc(i.setor)}${i.cidade?" · "+esc(i.cidade):""}</div></div>
+        <div class="tree-acts">
+          <button class="tree-act" onclick="event.stopPropagation();openIgForm('${i.id}')">✎</button>
+          <button class="tree-act" style="color:var(--red)" onclick="event.stopPropagation();delIg('${i.id}')">🗑</button>
+        </div>
+      </div>`).join("")||'<p style="color:var(--gray);font-style:italic">Nenhuma igreja cadastrada.</p>';
+    html+="</div>"; return html;
+  }
+
+  // Level: church selected, no event
+  if(!ev){
+    html+=`<div class="pg-hdr"><div><div class="pg-title">⛪ ${esc(ig.nome)}</div><div class="pg-sub">${esc(ig.setor)}${ig.cidade?" · "+esc(ig.cidade):""}</div></div><button class="btn btn-sm" onclick="openEvForm()">+ Evento</button></div>`;
+    html+=ig.eventos.map(e=>`
+      <div class="tree-item ${selEv===e.id?'active':''}" onclick="selEv='${e.id}';selLoc=null;activeTurno='sabadoManha';render()">
+        <span class="tree-ico">📋</span>
+        <div style="flex:1;min-width:0">
+          <div class="tree-lbl">${esc(e.nome)}</div>
+          <div class="tree-lbl-sm">
+            ${e.dataSabado?`📅 Sáb ${fmtDate(e.dataSabado)}`:""}
+            ${e.dataDomingo?` · Dom ${fmtDate(e.dataDomingo)}`:""}
+          </div>
+        </div>
+        <div class="tree-acts">
+          <button class="tree-act" onclick="event.stopPropagation();openEvForm('${e.id}')">✎</button>
+          <button class="tree-act" style="color:var(--red)" onclick="event.stopPropagation();delEv('${e.id}')">🗑</button>
+        </div>
+      </div>`).join("")||'<p style="color:var(--gray);font-style:italic">Nenhum evento. Clique em "+ Evento".</p>';
+    html+="</div>"; return html;
+  }
+
+  // Level: event selected, no loc
+  if(!loc){
+    html+=`<div class="pg-hdr"><div><div class="pg-title">📋 ${esc(ev.nome)}</div><div class="pg-sub">${esc(ig.nome)}</div></div><button class="btn btn-sm" onclick="openLocForm()">+ Localidade</button></div>`;
+    html+=`<div class="info-box">`;
+    if(ev.dataSabado) html+=`<span class="badge-date">📅 Sábado: ${fmtDate(ev.dataSabado)}</span> `;
+    if(ev.dataDomingo) html+=`<span class="badge-date">📅 Domingo: ${fmtDate(ev.dataDomingo)}</span><br><br>`;
+    html+=`🌅 <strong>${esc(ev.trajes.manha)}</strong> &nbsp;|&nbsp; 🌙 <strong>${esc(ev.trajes.noite)}</strong></div>`;
+    html+=ev.localidades.map(l=>{
+      const total=Object.values(l.escalas).flat().length;
+      return `<div class="tree-item ${selLoc===l.id?'active':''}" onclick="selLoc='${l.id}';activeTurno='sabadoManha';render()">
+        <span class="tree-ico">📍</span>
+        <div style="flex:1;min-width:0"><div class="tree-lbl">${esc(l.nome)}</div><div class="tree-lbl-sm">👤 ${esc(l.diacono)||"—"} · ${total} escalado(s)</div></div>
+        <div class="tree-acts">
+          <button class="tree-act" onclick="event.stopPropagation();openLocForm('${l.id}')">✎</button>
+          <button class="tree-act" style="color:var(--red)" onclick="event.stopPropagation();delLoc('${l.id}')">🗑</button>
+        </div>
+      </div>`;
+    }).join("")||'<p style="color:var(--gray);font-style:italic">Nenhuma localidade. Clique em "+ Localidade".</p>';
+    html+="</div>"; return html;
+  }
+
+  // Level: location detail
+  html+=`<div class="info-box" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <span>👤 <strong>${esc(loc.diacono)||"—"}</strong></span>
+    <span>🌅 ${esc(ev.trajes.manha)} · 🌙 ${esc(ev.trajes.noite)}</span>
+  </div>`;
+
+  // Turno selector
+  html+=`<div class="turnos-scroll">`;
+  TURNOS.forEach(t=>{
+    const cnt=(loc.escalas[t.key]||[]).length;
+    html+=`<button class="turno-pill${activeTurno===t.key?' active':''}" onclick="activeTurno='${t.key}';render()">
+      ${t.icon} ${t.label} ${t.sub} <span style="opacity:.6;font-size:11px">(${cnt})</span>
+    </button>`;
+  });
+  html+="</div>";
+
+  const turno=TURNOS.find(t=>t.key===activeTurno);
+  const data=getDate(ev,turno);
+  const cids=loc.escalas[activeTurno]||[];
+
+  html+=`<div class="card">
+    <div class="card-head">
+      <span style="font-size:26px">${turno.icon}</span>
+      <div style="flex:1">
+        <div style="font-size:15px;font-weight:bold">${turno.label} · ${turno.sub}</div>
+        <div style="font-size:12px;color:var(--gray)">${turno.hora}</div>
+        ${data?`<div style="font-size:12px;color:var(--brown);margin-top:1px">📅 ${fmtDate(data)}</div>`:""}
+      </div>
+      <span class="chip">${activeTurno.includes("Noite")?esc(ev.trajes.noite):esc(ev.trajes.manha)}</span>
+    </div>`;
+
+  if(cids.length===0) html+=`<p style="color:var(--gray);font-size:13px;font-style:italic">Nenhum colaborador escalado.</p>`;
+  cids.forEach(cid=>{
+    const co=getC(cid); if(!co) return;
+    const wl=co.telefone?waLink(co.telefone,buildWaMsg(co,ev.nome,loc.nome,loc.diacono,turno,data)):null;
+    html+=`<div class="mem-row">
+      <div class="avatar avatar-sm">${(co.nomeGuerra.replace(/Ir\.\s*/,"")||"?").charAt(0).toUpperCase()}</div>
+      <span class="mem-name">${esc(co.nomeGuerra)}</span>
+      ${wl?`<a class="wa-link" href="${wl}" target="_blank" title="WhatsApp">💬</a>`:""}
+      ${isAdmin?`<button class="rm-btn" onclick="rmMember('${cid}')">✕</button>`:""}
+    </div>`;
+  });
+
+  if(isAdmin){
+    html+=`<button class="add-trig" onclick="openAddMember()">+ Adicionar colaborador</button>`;
+  }
+
+  // WA Broadcast
+  const hasPhones=cids.some(cid=>{const co=getC(cid);return co&&co.telefone;});
+  if(hasPhones&&data){
+    html+=`<div style="border-top:1px solid var(--border);padding-top:10px;margin-top:6px">
+      <div style="font-size:10px;color:var(--gray);font-family:Arial;letter-spacing:.5px;margin-bottom:7px">ALERTAR VIA WHATSAPP</div>
+      <div class="wa-grid">`;
+    cids.forEach(cid=>{
+      const co=getC(cid); if(!co||!co.telefone) return;
+      const wl=waLink(co.telefone,buildWaMsg(co,ev.nome,loc.nome,loc.diacono,turno,data));
+      html+=`<a class="wa-tag" href="${wl}" target="_blank">💬 ${esc(co.nomeGuerra)}</a>`;
+    });
+    html+="</div></div>";
+  }
+
+  html+=`<div style="font-size:11px;color:var(--gray);text-align:right;margin-top:6px">${cids.length} escalado${cids.length!==1?"s":""}</div>`;
+  html+="</div></div>"; return html;
+}
+
+// CRUD Escalas
+function openIgForm(id=null){
+  const i=id?getIg(id):{};
+  openModal(`<div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><span class="sheet-title">${id?"Editar":"Nova"} Igreja</span><button class="sheet-x" onclick="closeModal()">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label class="lbl">Nome *</label><input class="inp" id="f-nome" value="${esc(i.nome||"")}" placeholder="Congregação Cristã…"/></div>
+      <div class="field"><label class="lbl">Setor</label><input class="inp" id="f-setor" value="${esc(i.setor||"")}" placeholder="Setor Jaçanã"/></div>
+      <div class="field"><label class="lbl">Cidade / Estado</label><input class="inp" id="f-cidade" value="${esc(i.cidade||"")}" placeholder="São Paulo – SP"/></div>
+    </div>
+    <div class="sheet-foot"><button class="btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveIg('${id||""}')">Salvar</button></div>
+  </div>`);
+}
+function saveIg(id){
+  const nome=document.getElementById("f-nome").value.trim();
+  if(!nome) return;
+  if(id){ DB.igrejas=DB.igrejas.map(i=>i.id===id?{...i,nome,setor:document.getElementById("f-setor").value.trim(),cidade:document.getElementById("f-cidade").value.trim()}:i); }
+  else{ const nid=uid(); DB.igrejas.push({id:nid,nome,setor:document.getElementById("f-setor").value.trim(),cidade:document.getElementById("f-cidade").value.trim(),eventos:[]}); selIg=nid; selEv=null; selLoc=null; }
+  saveDB(); closeModal(); render();
+}
+function delIg(id){ if(!confirm("Excluir Igreja e todos os dados?")) return; DB.igrejas=DB.igrejas.filter(i=>i.id!==id); if(selIg===id){selIg=DB.igrejas[0]?.id||null;selEv=null;selLoc=null;} saveDB(); render(); }
+
+function openEvForm(id=null){
+  const e=id?getEv(selIg,id):{};
+  openModal(`<div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><span class="sheet-title">${id?"Editar":"Novo"} Evento</span><button class="sheet-x" onclick="closeModal()">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label class="lbl">Nome do Evento *</label><input class="inp" id="f-nome" value="${esc(e.nome||"")}" placeholder="Amor Fraternal 2027"/></div>
+      <div class="row2">
+        <div class="field"><label class="lbl">Data Sábado</label><input class="inp" id="f-dsab" type="date" value="${e.dataSabado||""}"/></div>
+        <div class="field"><label class="lbl">Data Domingo</label><input class="inp" id="f-ddom" type="date" value="${e.dataDomingo||""}"/></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label class="lbl">Traje Manhã</label><input class="inp" id="f-tm" value="${esc(e.trajes?.manha||"Sport Fino")}" placeholder="Sport Fino"/></div>
+        <div class="field"><label class="lbl">Traje Noite</label><input class="inp" id="f-tn" value="${esc(e.trajes?.noite||"Terno e Gravata")}" placeholder="Terno e Gravata"/></div>
+      </div>
+    </div>
+    <div class="sheet-foot"><button class="btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveEv('${id||""}')">Salvar</button></div>
+  </div>`);
+}
+function saveEv(id){
+  const nome=document.getElementById("f-nome").value.trim(); if(!nome) return;
+  const d={nome,dataSabado:document.getElementById("f-dsab").value,dataDomingo:document.getElementById("f-ddom").value,trajes:{manha:document.getElementById("f-tm").value.trim()||"Sport Fino",noite:document.getElementById("f-tn").value.trim()||"Terno e Gravata"}};
+  if(id){ DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:i.eventos.map(e=>e.id===id?{...e,...d}:e)}:i); }
+  else{ const nid=uid(); DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:[...i.eventos,{id:nid,localidades:[],...d}]}:i); selEv=nid; selLoc=null; }
+  saveDB(); closeModal(); render();
+}
+function delEv(id){ if(!confirm("Excluir evento?")) return; DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:i.eventos.filter(e=>e.id!==id)}:i); if(selEv===id){selEv=null;selLoc=null;} saveDB(); render(); }
+
+function openLocForm(id=null){
+  const l=id?getLoc(selIg,selEv,id):{};
+  openModal(`<div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><span class="sheet-title">${id?"Editar":"Nova"} Localidade</span><button class="sheet-x" onclick="closeModal()">✕</button></div>
+    <div class="sheet-body">
+      <div class="field"><label class="lbl">Nome da Localidade *</label><input class="inp" id="f-nome" value="${esc(l.nome||"")}" placeholder="Vila Nova"/></div>
+      <div class="field"><label class="lbl">Diácono Responsável</label><input class="inp" id="f-diac" value="${esc(l.diacono||"")}" placeholder="Ir. João"/></div>
+    </div>
+    <div class="sheet-foot"><button class="btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="saveLoc('${id||""}')">Salvar</button></div>
+  </div>`);
+}
+function saveLoc(id){
+  const nome=document.getElementById("f-nome").value.trim(); if(!nome) return;
+  const diacono=document.getElementById("f-diac").value.trim();
+  if(id){ DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:i.eventos.map(e=>e.id===selEv?{...e,localidades:e.localidades.map(l=>l.id===id?{...l,nome,diacono}:l)}:e)}:i); }
+  else{ const nid=uid(); const nl={id:nid,nome,diacono,escalas:{sabadoManha:[],sabadoNoite:[],domingoManha:[],domingoNoite:[]}}; DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:i.eventos.map(e=>e.id===selEv?{...e,localidades:[...e.localidades,nl]}:e)}:i); selLoc=nid; }
+  saveDB(); closeModal(); render();
+}
+function delLoc(id){ if(!confirm("Excluir localidade?")) return; DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:i.eventos.map(e=>e.id===selEv?{...e,localidades:e.localidades.filter(l=>l.id!==id)}:e)}:i); if(selLoc===id) selLoc=null; saveDB(); render(); }
+
+function openAddMember(){
+  openModal(`<div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><span class="sheet-title">Adicionar Colaborador</span><button class="sheet-x" onclick="closeModal()">✕</button></div>
+    <div class="sheet-body">
+      <div class="search-wrap"><span class="search-ico">🔍</span><input class="inp" id="f-csearch" style="padding-left:36px" placeholder="Buscar colaborador…" oninput="filterColabDrop(this.value)" autofocus/>
+      </div>
+      <div class="colab-drop" id="colab-drop">${renderColabDrop("")}</div>
+    </div>
+    <div style="padding:12px 18px"><button class="btn-ghost" style="width:100%" onclick="closeModal()">Cancelar</button></div>
+  </div>`);
+}
+function renderColabDrop(q){
+  const loc=getLoc(selIg,selEv,selLoc);
+  const already=loc.escalas[activeTurno]||[];
+  const list=DB.colaboradores.filter(c=>!q||c.nomeGuerra.toLowerCase().includes(q.toLowerCase())||c.nomeCompleto.toLowerCase().includes(q.toLowerCase())).slice(0,10);
+  if(!list.length) return '<div style="padding:12px;color:var(--gray);font-size:13px">Nenhum encontrado</div>';
+  return list.map(c=>{
+    const added=already.includes(c.id);
+    return `<div class="drop-item" onclick="${added?"":`addMember('${c.id}')`}" style="${added?"opacity:.5;cursor:default":""}">
+      <div class="avatar avatar-sm">${(c.nomeGuerra.replace(/Ir\.\s*/,"")||"?").charAt(0).toUpperCase()}</div>
+      <div style="flex:1"><div style="font-weight:bold;font-size:13px">${esc(c.nomeGuerra)}</div><div style="font-size:11px;color:var(--gray)">${esc(c.nomeCompleto)}</div></div>
+      ${added?'<span style="font-size:11px;color:var(--green)">✓</span>':""}
+    </div>`;
+  }).join("");
+}
+function filterColabDrop(q){ const d=document.getElementById("colab-drop"); if(d) d.innerHTML=renderColabDrop(q); }
+function addMember(cid){
+  DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:i.eventos.map(e=>e.id===selEv?{...e,localidades:e.localidades.map(l=>l.id===selLoc&&!l.escalas[activeTurno].includes(cid)?{...l,escalas:{...l.escalas,[activeTurno]:[...l.escalas[activeTurno],cid]}}:l)}:e)}:i);
+  saveDB(); filterColabDrop(document.getElementById("f-csearch")?.value||"");
+  // Re-render the drop to show checked
+  filterColabDrop(document.getElementById("f-csearch")?.value||"");
+}
+function rmMember(cid){
+  DB.igrejas=DB.igrejas.map(i=>i.id===selIg?{...i,eventos:i.eventos.map(e=>e.id===selEv?{...e,localidades:e.localidades.map(l=>l.id===selLoc?{...l,escalas:{...l.escalas,[activeTurno]:l.escalas[activeTurno].filter(c=>c!==cid)}}:l)}:e)}:i);
+  saveDB(); render();
+}
+
+// ── VIEW: RELATÓRIO ───────────────────────────────────────────────────────────
+function renderRelatorio(){
+  const rows=[];
+  DB.igrejas.forEach(ig=>ig.eventos.forEach(ev=>ev.localidades.forEach(loc=>TURNOS.forEach(t=>{
+    const data=getDate(ev,t);
+    (loc.escalas[t.key]||[]).forEach(cid=>{ const co=getC(cid); if(co) rows.push({ig,ev,loc,turno:t,data,co}); });
+  }))));
+  const uniq=new Set(rows.map(r=>r.co.id)).size;
+  const waCnt=rows.filter(r=>r.co.telefone).length;
+  return `<div class="view">
+    <div class="pg-hdr"><div><div class="pg-title">📊 Relatório Gerencial</div><div class="pg-sub">Visão consolidada</div></div></div>
+    <div class="kpis">
+      <div class="kpi" style="background:#eef3ff"><div class="kpi-val" style="color:var(--navy2)">${rows.length}</div><div class="kpi-lbl" style="color:var(--navy2)">Total Escalas</div></div>
+      <div class="kpi" style="background:var(--lbrown)"><div class="kpi-val" style="color:var(--brown)">${uniq}</div><div class="kpi-lbl" style="color:var(--brown)">Colaboradores</div></div>
+      <div class="kpi" style="background:var(--greenL)"><div class="kpi-val" style="color:var(--green)">${waCnt}</div><div class="kpi-lbl" style="color:var(--green)">Com WhatsApp</div></div>
+      <div class="kpi" style="background:#fff8ee"><div class="kpi-val" style="color:var(--goldD)">${DB.igrejas.reduce((a,i)=>a+i.eventos.length,0)}</div><div class="kpi-lbl" style="color:var(--goldD)">Eventos</div></div>
+    </div>
+    ${rows.length===0?'<p style="color:var(--gray);font-style:italic">Nenhuma escala encontrada.</p>':''}
+    ${rows.map(r=>{
+      const wl=r.co.telefone?waLink(r.co.telefone,buildWaMsg(r.co,r.ev.nome,r.loc.nome,r.loc.diacono,r.turno,r.data)):null;
+      return `<div class="report-row">
+        <div class="report-row-hdr">${esc(r.co.nomeGuerra)}</div>
+        <div class="report-row-sub">${esc(r.co.nomeCompleto)}</div>
+        <div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:5px;font-size:12px;color:var(--navy)">
+          <span>📋 ${esc(r.ev.nome)}</span>
+          <span style="opacity:.4">·</span>
+          <span>📍 ${esc(r.loc.nome)}</span>
+          <span style="opacity:.4">·</span>
+          <span>${r.turno.icon} ${r.turno.label} ${r.turno.sub}</span>
+          ${r.data?`<span style="opacity:.4">·</span><span>📅 ${fmtDate(r.data)}</span>`:""}
+        </div>
+        ${r.co.telefone?`<div style="margin-top:7px;font-size:12px;color:var(--gray)">📱 ${esc(r.co.telefone)}${r.co.email?" · "+esc(r.co.email):""}</div>`:""}
+        ${wl?`<a href="${wl}" target="_blank" class="wa-tag" style="display:inline-flex;align-items:center;gap:4px;margin-top:7px">💬 Enviar alerta</a>`:""}
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+// ── VIEW: SOLICITAÇÕES ────────────────────────────────────────────────────────
+function renderSolicitacoes(){
+  const pend=DB.solicitacoes.filter(s=>s.status==="pendente");
+  const hist=DB.solicitacoes.filter(s=>s.status!=="pendente");
+
+  // Build assignment list for select
+  const assignments=[];
+  DB.igrejas.forEach(ig=>ig.eventos.forEach(ev=>ev.localidades.forEach(loc=>TURNOS.forEach(t=>{
+    const data=getDate(ev,t);
+    (loc.escalas[t.key]||[]).forEach(cid=>{ const c=getC(cid); if(c) assignments.push({colabId:cid,colabGuerra:c.nomeGuerra,evNome:ev.nome,locNome:loc.nome,turnoLabel:`${t.label} ${t.sub}`,hora:t.hora,data}); });
+  }))));
+  window._assignments=assignments;
+
+  let html=`<div class="view">
+    <div class="pg-hdr">
+      <div><div class="pg-title">🔄 Solicitações</div><div class="pg-sub">${pend.length} pendente(s) · ${hist.length} resolvida(s)</div></div>
+      <button class="btn btn-sm" onclick="openSolForm()">+ Nova</button>
+    </div>`;
+
+  if(!isAdmin) html+=`<div class="info-box">ℹ️ Ative o <strong>modo Admin</strong> (botão no topo) para aprovar solicitações.</div>`;
+
+  html+=pend.length===0?`<div class="card" style="text-align:center;color:var(--gray);font-style:italic;padding:20px">Nenhuma solicitação pendente.</div>`:
+    pend.map(s=>`
+      <div class="sol-card">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          <span class="badge badge-pend">⏳ PENDENTE</span>
+          <span style="font-size:11px;color:var(--gray)">${new Date(s.criadoEm).toLocaleString("pt-BR")}</span>
+        </div>
+        <div style="font-weight:bold;font-size:15px;color:var(--navy);margin-bottom:4px">${esc(s.colabGuerra)}</div>
+        <div style="font-size:13px;color:var(--navy)">📋 ${esc(s.evNome)} · 📍 ${esc(s.locNome)} · ⏰ ${esc(s.turno)}${s.data?` · 📅 ${fmtDate(s.data)}`:""}</div>
+        <div style="margin-top:8px;background:var(--lbrown);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--brown);font-style:italic">"${esc(s.motivo)}"</div>
+        ${isAdmin?`<div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-sm" style="flex:1;background:var(--green)" onclick="resolveSol('${s.id}','aprovado')">✓ Aprovar</button>
+          <button class="btn-danger btn-sm" style="flex:1" onclick="resolveSol('${s.id}','rejeitado')">✕ Rejeitar</button>
+        </div>`:""}
+      </div>`).join("");
+
+  if(hist.length){
+    html+=`<div style="font-size:13px;font-weight:bold;color:var(--navy);margin:18px 0 10px">HISTÓRICO</div>`;
+    html+=hist.map(s=>`
+      <div class="sol-card" style="opacity:.75;border-left-color:${s.status==="aprovado"?"var(--green)":"var(--red)"}">
+        <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:6px">
+          <span class="badge ${s.status==="aprovado"?"badge-ok":"badge-no"}">${s.status==="aprovado"?"✓ APROVADO":"✕ REJEITADO"}</span>
+          <span style="font-size:11px;color:var(--gray)">${new Date(s.criadoEm).toLocaleString("pt-BR")}</span>
+        </div>
+        <div style="font-weight:bold;color:var(--navy)">${esc(s.colabGuerra)}</div>
+        <div style="font-size:12px;color:var(--navy);margin-top:3px">📋 ${esc(s.evNome)} · ${esc(s.turno)}</div>
+        <div style="font-size:12px;color:var(--brown);font-style:italic;margin-top:4px">"${esc(s.motivo)}"</div>
+        ${isAdmin?`<button class="btn-ghost btn-sm" style="margin-top:8px" onclick="delSol('${s.id}')">🗑 Excluir</button>`:""}
+      </div>`).join("");
+  }
+  html+="</div>"; return html;
+}
+function openSolForm(){
+  const opts=(window._assignments||[]).map((a,i)=>`<option value="${i}">${esc(a.colabGuerra)} — ${esc(a.evNome)} · ${esc(a.locNome)} · ${esc(a.turnoLabel)}${a.data?" ("+fmtDate(a.data)+")":""}</option>`).join("");
+  openModal(`<div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><span class="sheet-title">Solicitar Alteração</span><button class="sheet-x" onclick="closeModal()">✕</button></div>
+    <div class="sheet-body">
+      <p style="font-size:13px;color:var(--brown);margin-bottom:14px;font-style:italic">Selecione sua escala e informe o motivo.</p>
+      <div class="field"><label class="lbl">Minha Escala *</label><select class="inp" id="f-asgn"><option value="">Selecione…</option>${opts}</select></div>
+      <div class="field"><label class="lbl">Motivo *</label><textarea class="inp" id="f-motivo" placeholder="Descreva o motivo…"></textarea></div>
+    </div>
+    <div class="sheet-foot"><button class="btn-ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="submitSol()">Enviar</button></div>
+  </div>`);
+}
+function submitSol(){
+  const idx=document.getElementById("f-asgn").value; if(idx==="") return;
+  const motivo=document.getElementById("f-motivo").value.trim(); if(!motivo) return;
+  const a=window._assignments[parseInt(idx)];
+  DB.solicitacoes.push({id:uid(),colabId:a.colabId,colabGuerra:a.colabGuerra,evNome:a.evNome,locNome:a.locNome,turno:a.turnoLabel,data:a.data,motivo,status:"pendente",criadoEm:new Date().toISOString()});
+  saveDB(); closeModal(); render();
+}
+function resolveSol(id,status){ DB.solicitacoes=DB.solicitacoes.map(s=>s.id===id?{...s,status,resolvidoEm:new Date().toISOString()}:s); saveDB(); render(); }
+function delSol(id){ if(!confirm("Excluir?")) return; DB.solicitacoes=DB.solicitacoes.filter(s=>s.id!==id); saveDB(); render(); }
+
+// ── SERVICE WORKER ────────────────────────────────────────────────────────────
+if("serviceWorker" in navigator){
+  const swCode=`
+const CACHE="ccb-v1";
+const ASSETS=["/"];
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch",e=>{
+  if(e.request.method!=="GET") return;
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+    const clone=res.clone();
+    caches.open(CACHE).then(c=>c.put(e.request,clone));
+    return res;
+  }).catch(()=>caches.match("/"))));
+});`;
+  const blob=new Blob([swCode],{type:"text/javascript"});
+  const swUrl=URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(()=>{});
+}
+
+// ── INSTALL PROMPT ────────────────────────────────────────────────────────────
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredPrompt=e; showInstallBanner(); });
+function showInstallBanner(){
+  if(localStorage.getItem("ccb-install-dismissed")) return;
+  const banner=document.createElement("div");
+  banner.id="install-banner";
+  banner.innerHTML=`<p>📲 <strong>Instalar no celular</strong> — use como app!</p><div style="display:flex;gap:8px"><button class="btn btn-sm" onclick="installApp()">Instalar</button><button class="btn-ghost" style="font-size:12px;padding:5px 10px;color:white;border-color:rgba(255,255,255,.3)" onclick="dismissInstall()">✕</button></div>`;
+  document.getElementById("app").insertBefore(banner, document.querySelector(".content"));
+}
+function installApp(){ if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;dismissInstall();} }
+function dismissInstall(){ localStorage.setItem("ccb-install-dismissed","1"); const b=document.getElementById("install-banner"); if(b) b.remove(); }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+(function init(){
+  DB = loadDB() || buildSeed();
+  selIg = DB.igrejas[0]?.id || null;
+  selEv = DB.igrejas[0]?.eventos[0]?.id || null;
+  selLoc = DB.igrejas[0]?.eventos[0]?.localidades[0]?.id || null;
+  render();
+
+  // iOS install hint (Safari)
+  const isIos=/iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  const isStandalone=window.navigator.standalone;
+  if(isIos&&!isStandalone&&!localStorage.getItem("ccb-ios-hint")){
+    setTimeout(()=>{
+      const hint=document.createElement("div");
+      hint.style.cssText="position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--navy);color:white;border-radius:12px;padding:12px 16px;font-size:13px;text-align:center;z-index:300;max-width:280px;box-shadow:0 4px 20px rgba(0,0,0,.4)";
+      hint.innerHTML=`📲 Para instalar: toque em <strong>Compartilhar</strong> (⬆️) e depois <strong>"Adicionar à Tela de Início"</strong><br/><button style="margin-top:8px;background:var(--gold);border:none;color:var(--navy);padding:5px 14px;border-radius:7px;cursor:pointer;font-weight:bold" onclick="this.parentElement.remove();localStorage.setItem('ccb-ios-hint','1')">OK</button>`;
+      document.body.appendChild(hint);
+    }, 2500);
+  }
+})();
+</script>
+</body>
+</html>
